@@ -1,30 +1,20 @@
-# Shiv Stone Leads Search — Stage 1
+# Shiv Stone Leads Search — Stage 2 Free Discovery Assistant
 
-A mobile-first installable PWA starter for managing Akik/Agate buyer leads. It can be opened on Android Chrome and installed to the home screen after hosting over HTTPS.
-
-## Stage 1 features
-- Add, edit and delete buyer leads
-- Country, buyer type, product interest, email, phone, website, status, priority and notes
-- Search and filter leads
-- WhatsApp link for a saved phone number
-- CSV export and JSON backup/restore
-- Local browser storage and offline app shell (after first online load)
+## Included
+- Existing Stage 1 lead CRM (add/edit/delete, status, CSV export, JSON backup/restore).
+- Country, buyer type and product filters for targeted prospect searches.
+- Generated Google and Bing public-web search links.
+- Copyable search query set.
 
 ## Important limitation
-Stage 1 does **not** perform automatic internet/AI lead discovery. Stage 2 requires approved search/data providers, server-side API keys, deduplication and verification. Do not put API keys in the Android app or browser code.
+This is a **free discovery assistant**, not an autonomous AI web crawler. It does not scrape Google/Bing, extract private data, verify buying intent, or promise 100 real buyers per day. Review each business website and confirm relevance and public business contact details before adding a lead. Automated extraction and AI enrichment require a permitted search/data provider and usually API credentials; keep all keys on a secure backend, never in browser code.
 
-## Install on Android (no laptop required)
-1. Upload these files to a GitHub repository using github.com in Chrome (or another HTTPS static host).
-2. In the repository, enable **Settings → Pages → Deploy from a branch**, select `main` and `/ (root)`.
-3. Open the published HTTPS Pages URL in Android Chrome.
-4. Chrome menu (⋮) → **Add to Home screen** or **Install app**.
-5. Leads are stored on that device/browser. Use Backup regularly; clearing Chrome site data can remove local leads.
+## Update GitHub Pages from Android
+1. Open your GitHub repository.
+2. Open `index.html` → pencil (Edit) → replace the complete file with the new `index.html` from this ZIP, then Commit changes.
+3. Repeat for `sw.js` and `README.md`.
+4. Keep `manifest.webmanifest` and `icon.svg` unchanged.
+5. Wait for GitHub Pages to deploy, then reload the site. If the old version remains, close the installed app and reload the site.
 
-## Project files
-- `index.html` — app UI and local lead logic
-- `manifest.webmanifest` — install metadata
-- `sw.js` — service worker cache
-- `icon.svg` — app icon
-
-## Stage 2 planned
-Backend API, approved web search connector, buyer-intent classification, source URLs, deduplication, scheduled scans, and cloud sync. The 100/day target is a search target, not a guarantee of 100 verified buyers.
+## Data
+Lead records are stored in local browser storage on the current device/browser. Export a JSON backup regularly. This is not cloud sync.
