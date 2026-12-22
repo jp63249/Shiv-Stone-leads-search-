@@ -48,7 +48,6 @@ const makeDiscoveryQueries=()=>{const country=$('dCountry').value,buyer=$('dBuye
 function showDiscovery(){const qs=makeDiscoveryQueries();$('discoveryResults').innerHTML='<b>Search targets</b>'+qs.map((q,i)=>`<div class="lead"><div class="lead-name">${esc(q)}</div><div class="lead-actions"><button class="mini" data-search="${i}">Search Google</button><button class="mini" data-bing="${i}">Search Bing</button></div></div>`).join('');$('discoveryResults').querySelectorAll('[data-search]').forEach(b=>b.onclick=()=>window.open('https://www.google.com/search?q='+encodeURIComponent(qs[+b.dataset.search]),'_blank','noopener'));$('discoveryResults').querySelectorAll('[data-bing]').forEach(b=>b.onclick=()=>window.open('https://www.bing.com/search?q='+encodeURIComponent(qs[+b.dataset.bing]),'_blank','noopener'));}
 $('findBuyersBtn').onclick=showDiscovery;$('copyQueriesBtn').onclick=async()=>{const qs=makeDiscoveryQueries().join('\n');try{await navigator.clipboard.writeText(qs);alert('Search queries copied.')}catch{alert(qs)}};
 
-
 const API_KEY='shivStoneLeadApiBaseV1';
 $('apiBase').value=localStorage.getItem(API_KEY)||'';
 $('saveApiBtn').onclick=()=>{const v=$('apiBase').value.trim().replace(/\/+$/,'');localStorage.setItem(API_KEY,v);$('apiBase').value=v;$('autoStatus').textContent=v?'Backend URL saved on this device.':'Backend URL cleared.';};
@@ -62,14 +61,34 @@ $('autoSearchBtn').onclick=async()=>{
  $('autoResults').innerHTML='';
  try{
   const res=await fetch(base+'/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:$('dCountry').value,buyer_type:$('dBuyer').value,product:$('dProduct').value,limit:20})});
-  const data=await res.json();
-  if(!res.ok)throw new Error(data.detail||'Backend request failed');
+
+  // FIX: Safely handle empty or invalid JSON responses.
+  const responseText = await res.text();
+  let data = {};
+
+  if (responseText.trim()) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(`Backend returned invalid JSON (HTTP ${res.status}). Check backend URL and deployment.`);
+    }
+  } else {
+    throw new Error(`Backend returned an empty response (HTTP ${res.status}). Check backend deployment and URL.`);
+  }
+
+  if(!res.ok) {
+    throw new Error(data.detail || data.error || `Backend request failed (HTTP ${res.status})`);
+  }
+
   const items=data.results||[];
   $('autoStatus').textContent=`Search complete: ${items.length} prospects returned. These are unverified prospects, not confirmed buyers.`;
   $('autoResults').innerHTML=items.length?items.map((p,i)=>`<div class="lead"><div class="lead-top"><div><div class="lead-name">${esc(p.company||p.title||'Business prospect')}</div><div class="muted">${esc(p.country||'Country not confirmed')} · ${esc(p.priority||'Review')}</div></div><span class="pill">${esc(p.match_label||'Prospect')}</span></div><div class="muted">${esc(p.snippet||'')}</div><div class="muted"><a href="${esc(p.url||'#')}" target="_blank" rel="noopener">Open source website</a></div><div class="lead-actions"><button class="mini" data-addprospect="${i}">Review & Add Lead</button></div></div>`).join(''):'No prospects returned. Try a broader country or product.';
   $('autoResults').querySelectorAll('[data-addprospect]').forEach(b=>b.onclick=()=>addProspect(items[+b.dataset.addprospect]));
- }catch(err){$('autoStatus').textContent='Search could not run: '+err.message+'. Check backend URL, deployment status and server API settings.';}
+ }catch(err){
+  $('autoStatus').textContent='Search could not run: '+err.message+'. Check backend URL, deployment status and server API settings.';
+ }
 };
 
 render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+</script></body>
+</html>
